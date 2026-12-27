@@ -70,6 +70,10 @@ jobs:
         shell: pwsh
         run: |
           $PSNativeCommandUseErrorActionPreference = $true
+          $testTmp = Join-Path $env:RUNNER_TEMP 'arkflow-tests'
+          New-Item -ItemType Directory -Force -Path $testTmp | Out-Null
+          $env:TEMP = $testTmp
+          $env:TMP = $testTmp
           & .\sandbox\m1a\runtime\python.exe -I -B -X utf8 -m unittest discover -s server/tests -t .
           New-Item -ItemType Directory -Force -Path $env:RELEASE_ROOT | Out-Null
           & .\sandbox\m1a\runtime\python.exe -I -B -X utf8 -m server.tools.openapi --out (Join-Path $env:RELEASE_ROOT 'openapi.json')
