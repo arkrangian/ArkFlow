@@ -113,7 +113,8 @@ jobs:
           $PSNativeCommandUseErrorActionPreference = $true
           python -I -B -X utf8 desktop/qa/m5/package.py
           python -I -B -X utf8 desktop/qa/m5/package.py --verify
-          python -I -B -X utf8 -m unittest desktop/packaging/test_notices.py desktop/analysis/test_suppliers.py
+          python -I -B -X utf8 -m unittest discover -s desktop/packaging -p 'test_notices.py'
+          python -I -B -X utf8 -m unittest discover -s desktop/analysis -p 'test_suppliers.py'
 
       - name: Write build attestation summary
         shell: pwsh
