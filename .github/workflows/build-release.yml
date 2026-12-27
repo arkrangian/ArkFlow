@@ -43,6 +43,13 @@ jobs:
         with:
           dotnet-version: '10.0.404'
 
+      - name: Pin .NET SDK 10.0.404 outside repository workspace
+        shell: pwsh
+        run: |
+          $globalJson = Join-Path (Split-Path $env:GITHUB_WORKSPACE -Parent) 'global.json'
+          '{"sdk":{"version":"10.0.404","rollForward":"disable"}}' | Set-Content -Path $globalJson -Encoding utf8NoBOM
+          dotnet --version
+
       - name: Verify product version synchronization
         shell: pwsh
         run: |
