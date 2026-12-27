@@ -53,8 +53,9 @@ jobs:
       - name: Verify product version synchronization
         shell: pwsh
         run: |
-          python -I -B version.py
-          $info = python -I -B -c "import json, sys; sys.path.insert(0, 'desktop/packaging'); import product; print(json.dumps({'version': product.PRODUCT_VERSION, 'setup': product.SETUP_NAME, 'release_root': product.RELEASE_ROOT.relative_to(product.ROOT).as_posix()}))" | ConvertFrom-Json
+          $PSNativeCommandUseErrorActionPreference = $true
+          python -I -B -X utf8 version.py
+          $info = python -I -B -X utf8 -c "import json, sys; sys.path.insert(0, 'desktop/packaging'); import product; print(json.dumps({'version': product.PRODUCT_VERSION, 'setup': product.SETUP_NAME, 'release_root': product.RELEASE_ROOT.relative_to(product.ROOT).as_posix()}))" | ConvertFrom-Json
           "PRODUCT_VERSION=$($info.version)" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
           "SETUP_NAME=$($info.setup)" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
           "RELEASE_ROOT=$($info.release_root)" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
@@ -62,31 +63,36 @@ jobs:
       - name: Fetch and hash-verify server runtime supplies
         shell: pwsh
         run: |
-          python -I -B server/tools/bundle.py --fetch
+          $PSNativeCommandUseErrorActionPreference = $true
+          python -I -B -X utf8 server/tools/bundle.py --fetch
 
       - name: Run server tests and export OpenAPI schema
         shell: pwsh
         run: |
-          & .\sandbox\m1a\runtime\python.exe -I -B -m unittest discover -s server/tests -t .
+          $PSNativeCommandUseErrorActionPreference = $true
+          & .\sandbox\m1a\runtime\python.exe -I -B -X utf8 -m unittest discover -s server/tests -t .
           New-Item -ItemType Directory -Force -Path $env:RELEASE_ROOT | Out-Null
-          & .\sandbox\m1a\runtime\python.exe -I -B -m server.tools.openapi --out (Join-Path $env:RELEASE_ROOT 'openapi.json')
+          & .\sandbox\m1a\runtime\python.exe -I -B -X utf8 -m server.tools.openapi --out (Join-Path $env:RELEASE_ROOT 'openapi.json')
 
       - name: Fetch and hash-verify analysis pack, Velopack, and Desktop NuGet supplies
         shell: pwsh
         run: |
-          python -I -B desktop/analysis/build_pack.py --fetch
-          python -I -B desktop/packaging/pack.py --fetch
+          $PSNativeCommandUseErrorActionPreference = $true
+          python -I -B -X utf8 desktop/analysis/build_pack.py --fetch
+          python -I -B -X utf8 desktop/packaging/pack.py --fetch
           dotnet restore desktop/src/ArkFlow.Desktop/ArkFlow.Desktop.csproj -r win-x64 -p:SelfContained=true -p:RestoreLockedMode=true -p:NuGetAudit=false
 
       - name: Generate and verify component open-source notices
         shell: pwsh
         run: |
-          python -I -B desktop/analysis/notices.py
+          $PSNativeCommandUseErrorActionPreference = $true
+          python -I -B -X utf8 desktop/analysis/notices.py
 
       - name: Install, test, and build client (--ignore-scripts)
         shell: pwsh
         working-directory: client
         run: |
+          $PSNativeCommandUseErrorActionPreference = $true
           npm ci --include=dev --include=optional --ignore-scripts --no-audit --no-fund
           npm test
           npm run build
@@ -94,14 +100,16 @@ jobs:
       - name: Publish desktop workbench and verify bundle integrity
         shell: pwsh
         run: |
-          python -I -B desktop/qa/m5/publish.py
+          $PSNativeCommandUseErrorActionPreference = $true
+          python -I -B -X utf8 desktop/qa/m5/publish.py
 
       - name: Package Windows installer and verify release ledger
         shell: pwsh
         run: |
-          python -I -B desktop/qa/m5/package.py
-          python -I -B desktop/qa/m5/package.py --verify
-          python -I -B -m unittest desktop/packaging/test_notices.py desktop/analysis/test_suppliers.py
+          $PSNativeCommandUseErrorActionPreference = $true
+          python -I -B -X utf8 desktop/qa/m5/package.py
+          python -I -B -X utf8 desktop/qa/m5/package.py --verify
+          python -I -B -X utf8 -m unittest desktop/packaging/test_notices.py desktop/analysis/test_suppliers.py
 
       - name: Write build attestation summary
         shell: pwsh
