@@ -1,0 +1,51 @@
+<Window x:ClassModifier="internal" x:Class="ArkFlow.Desktop.ApprovalDialog"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Title="Python 실행 검토" Width="780" Height="690" MinWidth="590" MinHeight="480"
+    ShowInTaskbar="False" WindowStartupLocation="CenterOwner" Background="White"
+    FontFamily="Segoe UI, Malgun Gothic" FontSize="13" Foreground="#172033" UseLayoutRounding="True">
+    <Window.Resources>
+        <Style TargetType="Button">
+            <Setter Property="Padding" Value="17,8"/>
+            <Setter Property="Margin" Value="10,0,0,0"/>
+            <Setter Property="Background" Value="#F8FAFC"/>
+            <Setter Property="BorderBrush" Value="#CBD5E1"/>
+        </Style>
+        <Style TargetType="TextBox">
+            <Setter Property="IsReadOnly" Value="True"/>
+            <Setter Property="Background" Value="#F7F9FC"/>
+            <Setter Property="Padding" Value="10,7"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="VerticalScrollBarVisibility" Value="Auto"/>
+        </Style>
+    </Window.Resources>
+    <DockPanel Margin="24,18">
+        <ScrollViewer DockPanel.Dock="Top" MaxHeight="240" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel>
+            <TextBlock Text="Python 실행 검토" FontSize="21" FontWeight="SemiBold"/>
+            <TextBlock Text="AI 제안" FontWeight="SemiBold" Foreground="#6D28D9" Margin="0,12,0,4"/>
+            <TextBox x:Name="Explanation" MaxHeight="60" TextWrapping="Wrap"/>
+            <TextBlock Text="확인한 입력" FontWeight="SemiBold" Margin="0,10,0,4"/>
+            <TextBox x:Name="InputList" TextWrapping="Wrap" MaxHeight="78"/>
+            <Expander Header="전체 파일 및 SHA-256 보기" Foreground="#1D4ED8" Margin="0,6">
+                <TextBox x:Name="Manifest" TextWrapping="Wrap" MaxHeight="112"/>
+            </Expander>
+            <TextBlock x:Name="ResourcesText" Foreground="#475569" TextWrapping="Wrap"/>
+            <TextBlock x:Name="Location" Foreground="#475569" TextWrapping="Wrap" Margin="0,2,0,8"/>
+        </StackPanel>
+        </ScrollViewer>
+        <StackPanel DockPanel.Dock="Bottom">
+            <TextBlock x:Name="Digest" FontFamily="Consolas" FontSize="13" TextWrapping="Wrap" Margin="0,7,0,16"/>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button x:Name="Cancel" AutomationProperties.AutomationId="CancelRun" IsCancel="True">취소</Button>
+                <Button x:Name="Approve" AutomationProperties.AutomationId="ApproveRun"
+                    Foreground="White" Background="#1D4ED8" BorderBrush="#1D4ED8">검토한 코드 실행</Button>
+            </StackPanel>
+        </StackPanel>
+        <Grid>
+            <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/></Grid.RowDefinitions>
+            <TextBlock Text="실행할 전체 코드" FontWeight="SemiBold" Margin="0,2,0,5"/>
+            <TextBox Grid.Row="1" x:Name="Script" HorizontalScrollBarVisibility="Auto" FontFamily="Consolas" FontSize="14"/>
+        </Grid>
+    </DockPanel>
+</Window>

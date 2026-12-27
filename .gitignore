@@ -1,0 +1,50 @@
+# Build & local outputs
+/dist/
+/sandbox/
+/temp/
+docs/drafts/
+
+# Python (server)
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+
+# Node / Vite (client)
+node_modules/
+client/dist/
+client/reports/
+*.tsbuildinfo
+
+# .NET / WPF / Installer (desktop)
+bin/
+obj/
+desktop/publish/
+desktop/installer/output/
+*.user
+*.pdb
+
+# Runtime data & secrets
+*.sqlite3
+*.sqlite3-wal
+*.sqlite3-shm
+*.db
+*.log
+.env
+.env.*
+config.json
+tokens.dat
+local-tools.dat
+
+# 개인 설정과 키 자료
+bootstrap.json
+tools.dat
+*.pem
+*.pfx
+*.key
+*.p12
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm

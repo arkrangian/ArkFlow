@@ -1,0 +1,142 @@
+name: Clean Windows Release Build
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: clean-release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build-installer:
+    name: Build & Verify Windows x64 Installer
+    runs-on: windows-latest
+    timeout-minutes: 45
+    env:
+      PYTHONUTF8: '1'
+      DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Setup Python 3.14 (x64)
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'
+          architecture: 'x64'
+
+      - name: Setup Node.js 24 (x64)
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          architecture: 'x64'
+
+      - name: Setup .NET 10 SDK (pinned for runtime pack 10.0.15)
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.404'
+
+      - name: Verify product version synchronization
+        shell: pwsh
+        run: |
+          python -I -B version.py
+          $info = python -I -B -c "import json, sys; sys.path.insert(0, 'desktop/packaging'); import product; print(json.dumps({'version': product.PRODUCT_VERSION, 'setup': product.SETUP_NAME, 'release_root': product.RELEASE_ROOT.relative_to(product.ROOT).as_posix()}))" | ConvertFrom-Json
+          "PRODUCT_VERSION=$($info.version)" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          "SETUP_NAME=$($info.setup)" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          "RELEASE_ROOT=$($info.release_root)" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+
+      - name: Fetch and hash-verify server runtime supplies
+        shell: pwsh
+        run: |
+          python -I -B server/tools/bundle.py --fetch
+
+      - name: Run server tests and export OpenAPI schema
+        shell: pwsh
+        run: |
+          & .\sandbox\m1a\runtime\python.exe -I -B -m unittest discover -s server/tests -t .
+          New-Item -ItemType Directory -Force -Path $env:RELEASE_ROOT | Out-Null
+          & .\sandbox\m1a\runtime\python.exe -I -B -m server.tools.openapi --out (Join-Path $env:RELEASE_ROOT 'openapi.json')
+
+      - name: Fetch and hash-verify analysis pack, Velopack, and Desktop NuGet supplies
+        shell: pwsh
+        run: |
+          python -I -B desktop/analysis/build_pack.py --fetch
+          python -I -B desktop/packaging/pack.py --fetch
+          dotnet restore desktop/src/ArkFlow.Desktop/ArkFlow.Desktop.csproj -r win-x64 -p:SelfContained=true -p:RestoreLockedMode=true -p:NuGetAudit=false
+
+      - name: Generate and verify component open-source notices
+        shell: pwsh
+        run: |
+          python -I -B desktop/analysis/notices.py
+
+      - name: Install, test, and build client (--ignore-scripts)
+        shell: pwsh
+        working-directory: client
+        run: |
+          npm ci --include=dev --include=optional --ignore-scripts --no-audit --no-fund
+          npm test
+          npm run build
+
+      - name: Publish desktop workbench and verify bundle integrity
+        shell: pwsh
+        run: |
+          python -I -B desktop/qa/m5/publish.py
+
+      - name: Package Windows installer and verify release ledger
+        shell: pwsh
+        run: |
+          python -I -B desktop/qa/m5/package.py
+          python -I -B desktop/qa/m5/package.py --verify
+          python -I -B -m unittest desktop/packaging/test_notices.py desktop/analysis/test_suppliers.py
+
+      - name: Write build attestation summary
+        shell: pwsh
+        run: |
+          $setupPath = Join-Path $env:RELEASE_ROOT (Join-Path 'dist' $env:SETUP_NAME)
+          $sumsPath = Join-Path $env:RELEASE_ROOT 'dist\SHA256SUMS.txt'
+          $hash = (Get-FileHash -Algorithm SHA256 -Path $setupPath).Hash.ToLowerInvariant()
+          $bytes = (Get-Item -Path $setupPath).Length
+          $envHash = (Get-Content -Raw 'server/analysis.lock.json' | ConvertFrom-Json).environment_sha256
+          @(
+            "## ArkFlow v$($env:PRODUCT_VERSION) Clean Build Summary"
+            ""
+            "| Item | Value |"
+            "|---|---|"
+            "| Commit | ``$($env:GITHUB_SHA)`` |"
+            "| Installer | ``$($env:SETUP_NAME)`` |"
+            "| Size | ``$bytes`` bytes |"
+            "| Installer SHA-256 | ``$hash`` |"
+            "| Analysis Env SHA-256 | ``$envHash`` |"
+            "| Code Signing | Unsigned RC (clean CI build) |"
+            ""
+            "### SHA256SUMS.txt"
+            '```text'
+            (Get-Content -Raw $sumsPath).TrimEnd()
+            '```'
+          ) | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append -Encoding utf8
+
+      - name: Upload installer and verification ledgers
+        uses: actions/upload-artifact@v4
+        with:
+          name: ArkFlow-v${{ env.PRODUCT_VERSION }}-win-x64
+          retention-days: 30
+          if-no-files-found: error
+          path: |
+            ${{ env.RELEASE_ROOT }}/dist/ArkFlow-Setup-*.exe
+            ${{ env.RELEASE_ROOT }}/dist/SHA256SUMS.txt
+            ${{ env.RELEASE_ROOT }}/evidence/SHA256SUMS.txt
+            ${{ env.RELEASE_ROOT }}/evidence/bundle.json
+            ${{ env.RELEASE_ROOT }}/evidence/velopack.json
+            ${{ env.RELEASE_ROOT }}/evidence/web-sha256.json
+            ${{ env.RELEASE_ROOT }}/evidence/web-notices.json
+            ${{ env.RELEASE_ROOT }}/evidence/client-licenses.json
+            ${{ env.RELEASE_ROOT }}/evidence/analysis-suppliers.json
+            ${{ env.RELEASE_ROOT }}/evidence/host-suppliers.json
+            ${{ env.RELEASE_ROOT }}/evidence/package-audit.json

@@ -1,0 +1,11 @@
+.sh-dialog button.sh-convert-raw {margin-left:auto;color:var(--accent);background:var(--accent-soft)}
+.sh-dialog:has(.sh-raw-values) {width:min(820px,92vw)}
+.sh-raw-scroll {overflow:auto;max-height:45vh}
+.sh-raw-values {border-spacing:0;width:100%;font-variant-numeric:tabular-nums;text-align:left}
+.sh-raw-values th,.sh-raw-values td {border-bottom:1px solid var(--border);padding:5px 8px}
+.sh-raw-values th {font-weight:600;color:var(--text-2);background:var(--bg-surface);position:sticky}
+.sh-raw-values thead th {top:0;z-index:1}
+.sh-raw-values tbody th {left:0}
+.sh-raw-values td {min-width:100px;vertical-align:top}
+.sh-raw-values span {display:block;max-width:26ch;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5}
+.sh-raw-values button {color:var(--accent);margin-left:-4px}

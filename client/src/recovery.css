@@ -1,0 +1,6 @@
+@scope (.af) to (.univer-host) {
+  .recovery{overflow:auto;justify-content:safe center}
+  .recovery-card{width:min(100%,410px);padding:24px;border-radius:var(--radius-lg);border:1px solid var(--border);background:var(--bg-surface);box-shadow:var(--shadow-sm);text-wrap:pretty;word-break:keep-all}
+  .recovery-card h2{font-size:16px;color:var(--text-1);margin-bottom:6px}
+  .recovery-actions{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:18px}
+}

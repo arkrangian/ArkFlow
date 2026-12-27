@@ -1,0 +1,32 @@
+{
+  "version": "1.2.161",
+  "commit": "92d6a1c91716729d449034df5c50307dcce39493",
+  "license": "MIT",
+  "nuget_repository_sha256": "1F4B311D9ACC115C8DC8018B5A49E00FCE6DA8E2855F9F014CA6F34570BC482D",
+  "notice": {
+    "url": "https://raw.githubusercontent.com/velopack/velopack/1.2.161/LICENSE",
+    "sha256": "91845db83551c877ebbb1118e0fb92e4e527290d23b995c55dcd438b3293943f"
+  },
+  "packages": {
+    "Velopack": {
+      "url": "https://api.nuget.org/v3-flatcontainer/velopack/1.2.161/velopack.1.2.161.nupkg",
+      "sha256": "d57275692b299751a12ee3e18283b5f7fe3e55339f96b1623345da095dc484ed",
+      "scope": "앱에 .NET 10용 DLL과 MIT 원문을 포함합니다.",
+      "members": {
+        "lib/net10.0/Velopack.dll": "969853e147e95b3f46192425cfea7eae8837aea79f3e2b2c7cc0aa34b5703153"
+      }
+    },
+    "vpk": {
+      "url": "https://api.nuget.org/v3-flatcontainer/vpk/1.2.161/vpk.1.2.161.nupkg",
+      "sha256": "ac9be73846d9a7a76483f8684abd1503cd50703b992727429dcdc045589c5e08",
+      "scope": "CLI는 빌드에만 사용합니다. Windows x64 설치기, 업데이트 도구와 실행 스텁이 제품에 들어갑니다.",
+      "members": {
+        "tools/net10.0/any/vpk.dll": "954766658cdc1a3e767e8d3949c1bdbfd7e82b6614b9fbcde7b31b45fb4d5e54",
+        "vendor/setup_x64.exe": "b4bac7fed188b173d36bac27f59376dfcac59c8db3f830858772b244c2308cab",
+        "vendor/stub_x64.exe": "405517cdd4fb8d106ada4ce1fd834b583b46c3a3e2a9da12b2d3c4b6d69999b5",
+        "vendor/update_x64.exe": "acefb4a2cb46cc77ed3c2364db17f8bd2a25e2197cfeae56cd85e88a7ac21ac5",
+        "vendor/THIRD_PARTY_NOTICES.md": "f86f51e153e49f8d193cc258dfa31a9d0de31e9adcfff3f827cd0226a2a6374d"
+      }
+    }
+  }
+}

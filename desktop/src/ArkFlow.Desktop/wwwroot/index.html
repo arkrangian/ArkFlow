@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; connect-src http://127.0.0.1:*; base-uri 'none'; form-action 'none'; frame-src 'none'">
+  <title>ArkFlow</title>
+  <link rel="stylesheet" href="surface.css">
+  <script src="diagnostic.js" defer></script>
+</head>
+<body data-state="checking">
+  <main>
+    <header><span class="mark" aria-hidden="true">A</span>ArkFlow</header>
+    <h1 id="heading">작업공간을 확인하고 있습니다</h1>
+    <p id="message">이 PC에서 로컬 연결과 저장소를 확인합니다.</p>
+    <section id="start" hidden>
+      <button id="create" type="button">프로젝트 만들기</button>
+    </section>
+    <section id="import" hidden>
+      <div id="drop" role="group" aria-label="Data_Folder" aria-disabled="true">
+        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+             stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+          <path d="M3 15v3a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-3M12 15V4M7 9l5-5 5 5"/>
+        </svg>
+        <strong>파일이나 폴더를 여기로 끌어오세요</strong>
+        <div class="choices">
+          <button type="button" id="pick-file">파일 선택</button>
+          <button type="button" id="pick-folder">폴더 선택</button>
+        </div>
+      </div>
+      <div id="activity" hidden>
+        <progress id="progress" aria-label="복사 진행률"></progress>
+        <button id="cancel" type="button">취소</button>
+      </div>
+    </section>
+    <p id="status" role="status"></p>
+    <ul id="issues" aria-label="복사하지 못한 항목" hidden></ul>
+    <button id="retry" type="button" hidden>다시 확인</button>
+    <footer>
+      <span>로컬 서버 <b id="server">확인 중</b></span>
+      <span>개인 저장소 <b id="workspace">확인 중</b></span>
+      <span id="version"></span>
+    </footer>
+  </main>
+</body>
+</html>
